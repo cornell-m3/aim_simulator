@@ -5,6 +5,7 @@
 #include <map>
 #include <stdint.h>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "base/base.h"
@@ -54,7 +55,16 @@ enum class Opcode {
     ISR_WR_ABK = 15,   // Write [16 x 16 bits] from [GPR * 32] to [16 banks] of channel [#channel_address]
     ISR_EOC = 16,      // End of compute for the current kernel
     ISR_SYNC = 17,
-    MAX = 18
+    // Timing-only opcodes for quantized-MAC designs. Each is timed as an existing command (below), so a
+    // trace says what a design issues and the statistics count it apart.
+    ISR_MAC_SCALED = 18, // MAC16: a MAC that applies the scale registers inside the product tree
+    ISR_LD_SCALE = 19,   // MAC16: one column of the open row into the per-bank scale register
+    ISR_SCALE_ACC = 20,  // AF16: scale the accumulator, a register operation with no column access
+    ISR_SCALE = 21,      // AF16: pr2's SCALE, not in register mode
+    ISR_FOLD = 22,       // AF16: pr2's FOLD, not in register mode
+    ISR_SCALE_REG = 23,  // AF16: pr2's SCALE, in register mode (pays nMODCH to enter and to leave)
+    ISR_FOLD_REG = 24,   // AF16: pr2's FOLD, in register mode
+    MAX = 25
     // ISR_WR_HBK,    // [NOT_IMPLEMENTED] Write data from [GPR] to [8 banks]
     // ISR_WR_ABK,    // [NOT_IMPLEMENTED] Write data from [GPR] to [all banks]
     // ISR_WR_GPR,    // [NOT_IMPLEMENTED] Write data from [host] to [GPR]
@@ -403,6 +413,30 @@ public:
                                                   "DMA"  // target_level
         );
 
+        // Timing-only opcodes; the fields are those of the command each is timed as.
+        const std::vector<std::pair<Opcode, std::string>> mac_like = {
+            {Opcode::ISR_MAC_SCALED, "ISR_MAC_SCALED"}, {Opcode::ISR_LD_SCALE, "ISR_LD_SCALE"}};
+        for (auto &[opcode, name] : mac_like) {
+            aim_opcode_to_str[opcode] = name;
+            opcode_str_to_aim_ISR[name] = AiMISR(opcode,
+                                                 {AiMISR::Field::opsize,
+                                                  AiMISR::Field::channel_mask,
+                                                  AiMISR::Field::row_addr},
+                                                 false, false, false, "bank");
+        }
+        const std::vector<std::tuple<Opcode, std::string, bool>> register_like = {
+            {Opcode::ISR_SCALE_ACC, "ISR_SCALE_ACC", false},
+            {Opcode::ISR_SCALE, "ISR_SCALE", false},
+            {Opcode::ISR_FOLD, "ISR_FOLD", false},
+            {Opcode::ISR_SCALE_REG, "ISR_SCALE_REG", true},
+            {Opcode::ISR_FOLD_REG, "ISR_FOLD_REG", true}};
+        for (auto &[opcode, name, is_register_mode] : register_like) {
+            aim_opcode_to_str[opcode] = name;
+            opcode_str_to_aim_ISR[name] = AiMISR(opcode,
+                                                 {AiMISR::Field::channel_mask},
+                                                 false, false, is_register_mode, "bank");
+        }
+
         str_to_type["R"] = Type::Read;
         type_to_str[Type::Read] = "R";
         str_to_type["W"] = Type::Write;
@@ -522,6 +556,16 @@ public:
             throw ConfigurationError("Trace: unknown mem_access_region {}!", (int)mem_access_region);
         }
         return mem_access_region_to_str[mem_access_region];
+    }
+
+    // Opcodes timed as MAC16 and as AF16, which the system decomposes as it does those two.
+    static bool is_timed_as_mac_all_bank(Opcode opcode) {
+        return opcode == Opcode::ISR_MAC_ABK || opcode == Opcode::ISR_MAC_SCALED || opcode == Opcode::ISR_LD_SCALE;
+    }
+
+    static bool is_timed_as_register_op(Opcode opcode) {
+        return opcode == Opcode::ISR_AF || opcode == Opcode::ISR_SCALE_ACC || opcode == Opcode::ISR_SCALE ||
+               opcode == Opcode::ISR_FOLD || opcode == Opcode::ISR_SCALE_REG || opcode == Opcode::ISR_FOLD_REG;
     }
 
     static bool opcode_requires_reg_RW_mod(Opcode AiM_opcode) {

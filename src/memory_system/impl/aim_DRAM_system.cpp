@@ -251,7 +251,14 @@ public:
                     case Opcode::ISR_MAC_ABK:
                     case Opcode::ISR_AF:
                     case Opcode::ISR_EWMUL:
-                    case Opcode::ISR_WR_ABK: {
+                    case Opcode::ISR_WR_ABK:
+                    case Opcode::ISR_MAC_SCALED:
+                    case Opcode::ISR_LD_SCALE:
+                    case Opcode::ISR_SCALE_ACC:
+                    case Opcode::ISR_SCALE:
+                    case Opcode::ISR_FOLD:
+                    case Opcode::ISR_SCALE_REG:
+                    case Opcode::ISR_FOLD_REG: {
                         // Decoding opcode
                         AiMISR aim_ISR = AiMISRInfo::convert_AiM_opcode_to_AiM_ISR(opcode);
 
@@ -265,17 +272,17 @@ public:
                             }
                         }
 
-                        if (opcode == Opcode::ISR_AF) {
+                        if (AiMISRInfo::is_timed_as_register_op(opcode)) {
                             aim_req.afm = CFR_values[CFR::AFM];
                             aim_req.row_addr = (1 << 29) + aim_req.afm;
                         }
 
-                        if ((host_req.opcode == Opcode::ISR_MAC_ABK) ||
+                        if (AiMISRInfo::is_timed_as_mac_all_bank(host_req.opcode) ||
                             (host_req.opcode == Opcode::ISR_MAC_SBK)) {
                             aim_req.broadcast = CFR_values[CFR::BROADCAST];
                         }
 
-                        if (host_req.opcode == Opcode::ISR_MAC_ABK) {
+                        if (AiMISRInfo::is_timed_as_mac_all_bank(host_req.opcode)) {
                             aim_req.ewmul_bg = CFR_values[CFR::EWMUL_BG];
                         }
 

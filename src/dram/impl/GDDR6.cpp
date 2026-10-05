@@ -354,6 +354,13 @@ public:
         "ISR_WR_ABK",
         "ISR_SYNC",
         "ISR_EOC",
+        "ISR_MAC_SCALED",
+        "ISR_LD_SCALE",
+        "ISR_SCALE_ACC",
+        "ISR_SCALE",
+        "ISR_FOLD",
+        "ISR_SCALE_REG",
+        "ISR_FOLD_REG",
         "MAX"};
 
     inline static const ImplLUT m_request_translations = LUT(
@@ -384,6 +391,13 @@ public:
                                         {"ISR_WR_ABK", "WRA16"},     // 1 - Write single bank
                                         {"ISR_SYNC", "SYNC"},        // 16 - Unknown and illegal
                                         {"ISR_EOC", "EOC"},          // 16 - Unknown and illegal
+                                        {"ISR_MAC_SCALED", "MAC16"}, // 18 - timed as MAC all bank
+                                        {"ISR_LD_SCALE", "MAC16"},   // 19 - one column read, timed as MAC all bank
+                                        {"ISR_SCALE_ACC", "AF16"},   // 20 - register operation
+                                        {"ISR_SCALE", "AF16"},       // 21
+                                        {"ISR_FOLD", "AF16"},        // 22
+                                        {"ISR_SCALE_REG", "AF16"},   // 23 - in register mode
+                                        {"ISR_FOLD_REG", "AF16"},    // 24 - in register mode
                                         {"MAX", "UNKNOWN"},          // 17 - Unknown and illegal
                                     });
 

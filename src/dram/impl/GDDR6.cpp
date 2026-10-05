@@ -264,6 +264,7 @@ public:
         "WRMAC16",
         "WRA16",
         "TMOD",
+        "REGOP",
         "SYNC",
         "EOC",
         "UNKNOWN"};
@@ -294,6 +295,7 @@ public:
                                   {"WRMAC16", "channel"},
                                   {"WRA16", "channel"},
                                   {"TMOD", "channel"},
+                                  {"REGOP", "channel"},
                                   {"SYNC", "channel"},
                                   {"EOC", "channel"},
                               });
@@ -325,6 +327,7 @@ public:
                         {"WRMAC16", {false, false, false, false}},
                         {"WRA16", {false, true, true, false}},
                         {"TMOD", {false, false, false, false}},
+                        {"REGOP", {false, false, false, false}},
                         {"SYNC", {false, false, false, false}},
                         {"EOC", {false, false, false, false}},
                     });
@@ -393,11 +396,11 @@ public:
                                         {"ISR_EOC", "EOC"},          // 16 - Unknown and illegal
                                         {"ISR_MAC_SCALED", "MAC16"}, // 18 - timed as MAC all bank
                                         {"ISR_LD_SCALE", "MAC16"},   // 19 - one column read, timed as MAC all bank
-                                        {"ISR_SCALE_ACC", "AF16"},   // 20 - register operation
-                                        {"ISR_SCALE", "AF16"},       // 21
-                                        {"ISR_FOLD", "AF16"},        // 22
-                                        {"ISR_SCALE_REG", "AF16"},   // 23 - in register mode
-                                        {"ISR_FOLD_REG", "AF16"},    // 24 - in register mode
+                                        {"ISR_SCALE_ACC", "REGOP"},   // 20 - a register operation: a command slot, no row
+                                        {"ISR_SCALE", "REGOP"},       // 21
+                                        {"ISR_FOLD", "REGOP"},        // 22
+                                        {"ISR_SCALE_REG", "REGOP"},   // 23 - in register mode
+                                        {"ISR_FOLD_REG", "REGOP"},    // 24 - in register mode
                                         {"MAX", "UNKNOWN"},          // 17 - Unknown and illegal
                                     });
 
@@ -793,6 +796,7 @@ private:
         m_command_latencies("WRA16") = m_timing_vals("nCWL") + m_timing_vals("nBL") + m_timing_vals("nRP");
         m_command_latencies("SYNC") = 1;
         m_command_latencies("EOC") = 1;
+        m_command_latencies("REGOP") = 1;
 
 // Populate the timing constraints
 #define V(timing) (m_timing_vals(timing))
@@ -927,7 +931,7 @@ private:
                                       {.level = "channel", .preceding = {"PREA"}, .following = {"PRE", "PRE4", "PREA"}, .latency = V("nRP")},
                                       {.level = "channel", .preceding = {"PRE", "PRE4"}, .following = {"PREA"}, .latency = V("nRP")},
 
-                                      {.level = "channel", .preceding = {"TMOD"}, .following = {"ACT", "PREA", "PRE", "RD", "WR", "RDA", "WRA", "REFab", "REFpb", "ACT4", "ACT16", "PRE4", "MAC", "MAC16", "AF16", "EWMUL16", "RDCP", "WRCP", "WRGB", "RDMAC16", "RDAF16", "WRMAC16", "WRA16", "SYNC", "EOC"}, .latency = V("nMODCH")},
+                                      {.level = "channel", .preceding = {"TMOD"}, .following = {"ACT", "PREA", "PRE", "RD", "WR", "RDA", "WRA", "REFab", "REFpb", "ACT4", "ACT16", "PRE4", "MAC", "MAC16", "AF16", "EWMUL16", "RDCP", "WRCP", "WRGB", "RDMAC16", "RDAF16", "WRMAC16", "WRA16", "REGOP", "SYNC", "EOC"}, .latency = V("nMODCH")},
 
                                       /****************************************************** Bank Group ******************************************************/
                                       /// CAS <-> CAS

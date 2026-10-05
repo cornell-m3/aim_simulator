@@ -272,7 +272,7 @@ public:
                             }
                         }
 
-                        if (AiMISRInfo::is_timed_as_register_op(opcode)) {
+                        if (opcode == Opcode::ISR_AF) {
                             aim_req.afm = CFR_values[CFR::AFM];
                             aim_req.row_addr = (1 << 29) + aim_req.afm;
                         }

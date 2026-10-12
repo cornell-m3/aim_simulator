@@ -364,6 +364,8 @@ public:
         "ISR_FOLD",
         "ISR_SCALE_REG",
         "ISR_FOLD_REG",
+        "ISR_COPY_BKLB",
+        "ISR_WR_XB",
         "MAX"};
 
     inline static const ImplLUT m_request_translations = LUT(
@@ -401,6 +403,8 @@ public:
                                         {"ISR_FOLD", "REGOP"},        // 22
                                         {"ISR_SCALE_REG", "REGOP"},   // 23 - in register mode
                                         {"ISR_FOLD_REG", "REGOP"},    // 24 - in register mode
+                                        {"ISR_COPY_BKLB", "MAC16"},  // 25 - the open row's columns, timed as MAC all bank
+                                        {"ISR_WR_XB", "WRGB"},       // 26 - timed as the global buffer write
                                         {"MAX", "UNKNOWN"},          // 17 - Unknown and illegal
                                     });
 

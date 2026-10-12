@@ -37,7 +37,8 @@ protected:
     enum class CFR {
         BROADCAST,
         EWMUL_BG,
-        AFM
+        AFM,
+        QMODE0, QMODE1, QMODE2, QMODE3, QMODE4, QMODE5, QMODE6, QMODE7
     };
     std::map<CFR, int32_t> CFR_values;
     std::map<Addr_t, CFR> address_to_CFR;
@@ -124,6 +125,13 @@ public:
         // Activation Function mode selects AF (0-7)
         address_to_CFR[2] = CFR::AFM;
         CFR_values[CFR::AFM] = 0;
+
+        // The scaled MAC's mode: eight registers, written by W CFR and read by the device, not by the timing
+        for (int i = 0; i < 8; i++) {
+            const CFR reg = static_cast<CFR>(static_cast<int>(CFR::QMODE0) + i);
+            address_to_CFR[8 + i] = reg;
+            CFR_values[reg] = 0;
+        }
 
         callback = std::bind(&AiMDRAMSystem::receive, this, std::placeholders::_1);
 
@@ -258,7 +266,9 @@ public:
                     case Opcode::ISR_SCALE:
                     case Opcode::ISR_FOLD:
                     case Opcode::ISR_SCALE_REG:
-                    case Opcode::ISR_FOLD_REG: {
+                    case Opcode::ISR_FOLD_REG:
+                    case Opcode::ISR_COPY_BKLB:
+                    case Opcode::ISR_WR_XB: {
                         // Decoding opcode
                         AiMISR aim_ISR = AiMISRInfo::convert_AiM_opcode_to_AiM_ISR(opcode);
 

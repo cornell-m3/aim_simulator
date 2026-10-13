@@ -5,7 +5,6 @@
 #include <map>
 #include <stdint.h>
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "base/base.h"
@@ -55,20 +54,13 @@ enum class Opcode {
     ISR_WR_ABK = 15,   // Write [16 x 16 bits] from [GPR * 32] to [16 banks] of channel [#channel_address]
     ISR_EOC = 16,      // End of compute for the current kernel
     ISR_SYNC = 17,
-    // Timing-only opcodes for quantized-MAC designs. A MAC-like one is timed as MAC16 and a register one as REGOP
-    // (a command slot with no row and no column spacing), so a trace says what a design issues and the
-    // statistics count it apart.
-    ISR_MAC_SCALED = 18, // MAC16: a MAC that applies the scale registers inside the product tree
-    ISR_LD_SCALE = 19,   // MAC16: one column of the open row into the per-bank scale register
-    ISR_SCALE_ACC = 20,  // REGOP: scale the accumulator, a register operation with no column access
-    ISR_SCALE = 21,      // REGOP: pr2's SCALE, not in register mode
-    ISR_FOLD = 22,       // REGOP: pr2's FOLD, not in register mode
-    ISR_SCALE_REG = 23,  // REGOP: pr2's SCALE, in register mode (pays nMODCH to enter and to leave)
-    ISR_FOLD_REG = 24,   // REGOP: pr2's FOLD, in register mode
-    // The scaled MAC's own commands, each timed as the command it is a variant of.
-    ISR_COPY_BKLB = 25,  // MAC16: [opsize] columns of the open row of every bank into its local buffer
-    ISR_WR_XB = 26,      // WRGB: the same GPR cells as ISR_WR_GB, into the scale buffer
-    MAX = 27
+    // The scaled MAC's own commands, each timed as the command it is a variant of. A register one is timed as REGOP
+    // (a command slot with no row and no column spacing), so a trace says what a design issues and the statistics
+    // count it apart.
+    ISR_SCALE_ACC = 18,  // REGOP: scale the accumulator, a register operation with no column access
+    ISR_COPY_BKLB = 19,  // MAC16: [opsize] columns of the open row of every bank into its local buffer
+    ISR_WR_XB = 20,      // WRGB: the same GPR cells as ISR_WR_GB, into the scale buffer
+    MAX = 21
     // ISR_WR_HBK,    // [NOT_IMPLEMENTED] Write data from [GPR] to [8 banks]
     // ISR_WR_ABK,    // [NOT_IMPLEMENTED] Write data from [GPR] to [all banks]
     // ISR_WR_GPR,    // [NOT_IMPLEMENTED] Write data from [host] to [GPR]
@@ -429,30 +421,25 @@ public:
         );
 
         // Timing-only opcodes; the fields are those of the command each is timed as.
-        const std::vector<std::pair<Opcode, std::string>> mac_like = {
-            {Opcode::ISR_MAC_SCALED, "ISR_MAC_SCALED"},
-            {Opcode::ISR_LD_SCALE, "ISR_LD_SCALE"},
-            {Opcode::ISR_COPY_BKLB, "ISR_COPY_BKLB"}};
-        for (auto &[opcode, name] : mac_like) {
-            aim_opcode_to_str[opcode] = name;
-            opcode_str_to_aim_ISR[name] = AiMISR(opcode,
-                                                 {AiMISR::Field::opsize,
-                                                  AiMISR::Field::channel_mask,
-                                                  AiMISR::Field::row_addr},
-                                                 false, false, false, "bank");
-        }
-        const std::vector<std::tuple<Opcode, std::string, bool>> register_like = {
-            {Opcode::ISR_SCALE_ACC, "ISR_SCALE_ACC", false},
-            {Opcode::ISR_SCALE, "ISR_SCALE", false},
-            {Opcode::ISR_FOLD, "ISR_FOLD", false},
-            {Opcode::ISR_SCALE_REG, "ISR_SCALE_REG", true},
-            {Opcode::ISR_FOLD_REG, "ISR_FOLD_REG", true}};
-        for (auto &[opcode, name, is_register_mode] : register_like) {
-            aim_opcode_to_str[opcode] = name;
-            opcode_str_to_aim_ISR[name] = AiMISR(opcode,
-                                                 {AiMISR::Field::channel_mask},
-                                                 false, false, is_register_mode, "channel");
-        }
+        aim_opcode_to_str[Opcode::ISR_COPY_BKLB] = "ISR_COPY_BKLB";
+        opcode_str_to_aim_ISR["ISR_COPY_BKLB"] = AiMISR(Opcode::ISR_COPY_BKLB,
+                                                        {AiMISR::Field::opsize,
+                                                         AiMISR::Field::channel_mask,
+                                                         AiMISR::Field::row_addr},
+                                                        false,  // channel_count_eq_one
+                                                        false,  // AiM_DMA_blocking
+                                                        false,  // require_reg_RW_mod
+                                                        "bank"  // target_level
+        );
+
+        aim_opcode_to_str[Opcode::ISR_SCALE_ACC] = "ISR_SCALE_ACC";
+        opcode_str_to_aim_ISR["ISR_SCALE_ACC"] = AiMISR(Opcode::ISR_SCALE_ACC,
+                                                        {AiMISR::Field::channel_mask},
+                                                        false,    // channel_count_eq_one
+                                                        false,    // AiM_DMA_blocking
+                                                        false,    // require_reg_RW_mod
+                                                        "channel" // target_level
+        );
 
         str_to_type["R"] = Type::Read;
         type_to_str[Type::Read] = "R";
@@ -577,8 +564,7 @@ public:
 
     // Opcodes timed as MAC16, which the system decomposes as it does a MAC.
     static bool is_timed_as_mac_all_bank(Opcode opcode) {
-        return opcode == Opcode::ISR_MAC_ABK || opcode == Opcode::ISR_MAC_SCALED || opcode == Opcode::ISR_LD_SCALE ||
-               opcode == Opcode::ISR_COPY_BKLB;
+        return opcode == Opcode::ISR_MAC_ABK || opcode == Opcode::ISR_COPY_BKLB;
     }
 
     static bool opcode_requires_reg_RW_mod(Opcode AiM_opcode) {

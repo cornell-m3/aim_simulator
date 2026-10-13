@@ -260,13 +260,7 @@ public:
                     case Opcode::ISR_AF:
                     case Opcode::ISR_EWMUL:
                     case Opcode::ISR_WR_ABK:
-                    case Opcode::ISR_MAC_SCALED:
-                    case Opcode::ISR_LD_SCALE:
                     case Opcode::ISR_SCALE_ACC:
-                    case Opcode::ISR_SCALE:
-                    case Opcode::ISR_FOLD:
-                    case Opcode::ISR_SCALE_REG:
-                    case Opcode::ISR_FOLD_REG:
                     case Opcode::ISR_COPY_BKLB:
                     case Opcode::ISR_WR_XB: {
                         // Decoding opcode

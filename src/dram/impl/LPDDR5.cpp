@@ -263,13 +263,7 @@ public:
         "ISR_WR_ABK",
         "ISR_SYNC",
         "ISR_EOC",
-        "ISR_MAC_SCALED",
-        "ISR_LD_SCALE",
         "ISR_SCALE_ACC",
-        "ISR_SCALE",
-        "ISR_FOLD",
-        "ISR_SCALE_REG",
-        "ISR_FOLD_REG",
         "ISR_COPY_BKLB",
         "ISR_WR_XB",
         "MAX"};
@@ -302,15 +296,9 @@ public:
                                         {"ISR_WR_ABK", "WRA16"},     // 1 - Write single bank
                                         {"ISR_SYNC", "SYNC"},        // 16 - Unknown and illegal
                                         {"ISR_EOC", "EOC"},          // 16 - Unknown and illegal
-                                        {"ISR_MAC_SCALED", "MAC16"}, // 18 - timed as MAC all bank
-                                        {"ISR_LD_SCALE", "MAC16"},   // 19 - one column read, timed as MAC all bank
-                                        {"ISR_SCALE_ACC", "UNKNOWN"},   // 20 - register operation
-                                        {"ISR_SCALE", "UNKNOWN"},       // 21
-                                        {"ISR_FOLD", "UNKNOWN"},        // 22
-                                        {"ISR_SCALE_REG", "UNKNOWN"},   // 23 - in register mode
-                                        {"ISR_FOLD_REG", "UNKNOWN"},    // 24 - in register mode
-                                        {"ISR_COPY_BKLB", "MAC16"},  // 25 - the open row's columns, timed as MAC all bank
-                                        {"ISR_WR_XB", "WRGB"},       // 26 - timed as the global buffer write
+                                        {"ISR_SCALE_ACC", "UNKNOWN"}, // 18 - register operation
+                                        {"ISR_COPY_BKLB", "MAC16"},   // 19 - the open row's columns, timed as MAC all bank
+                                        {"ISR_WR_XB", "WRGB"},        // 20 - timed as the global buffer write
                                         {"MAX", "UNKNOWN"},          // 17 - Unknown and illegal
                                     });
 
